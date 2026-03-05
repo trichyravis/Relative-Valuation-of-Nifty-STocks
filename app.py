@@ -43,7 +43,7 @@ C = {
     "txt":    "#e6f1ff",
     "muted":  "#8892b0",
     "green":  "#2ecc71",
-    "red":    "#e74c3c",
+    "red":    "#ff6b6b",
     "amber":  "#f39c12",
     "border": "#1a3a5c",
 }
@@ -192,7 +192,7 @@ section[data-testid="stSidebar"] * {{ color: {C["txt"]} !important; }}
 .disclaimer {{
     background: #0d1a0d; border: 1px solid #1e3a1e;
     border-radius: 8px; padding: 10px 16px;
-    font-size: 0.72rem; color: #6a8a6a; margin-top: 12px;
+    font-size: 0.72rem; color: #7fc47f; margin-top: 12px;
     line-height: 1.6;
 }}
 
@@ -204,6 +204,55 @@ section[data-testid="stSidebar"] * {{ color: {C["txt"]} !important; }}
 }}
 .mp-footer a {{ color: {C["gold"]}; text-decoration: none; }}
 .mp-footer a:hover {{ text-decoration: underline; }}
+
+/* ── Dataframe contrast fixes ───────── */
+[data-testid="stDataFrame"] * {{
+    font-size: 0.82rem !important;
+}}
+/* Streamlit widget labels */
+.stSelectbox label, .stMultiSelect label, 
+.stSlider label, .stCheckbox label,
+.stRadio label {{
+    color: {C["txt"]} !important;
+    font-weight: 500;
+}}
+/* Streamlit button text */
+.stButton > button {{
+    color: {C["txt"]} !important;
+    background: {C["mid"]} !important;
+    border: 1px solid {C["gold"]}44 !important;
+    font-weight: 600;
+}}
+.stButton > button:hover {{
+    background: {C["navy"]} !important;
+    border-color: {C["gold"]} !important;
+    color: {C["gold"]} !important;
+}}
+/* Download button */
+.stDownloadButton > button {{
+    color: {C["gold"]} !important;
+    background: rgba(255,215,0,0.1) !important;
+    border: 1px solid {C["gold"]}55 !important;
+    font-weight: 600;
+}}
+/* Spinner text */
+.stSpinner p {{
+    color: {C["lblue"]} !important;
+}}
+/* Select box and multiselect styling */
+.stSelectbox [data-baseweb="select"] * {{
+    color: {C["txt"]} !important;
+    background: {C["card"]} !important;
+}}
+/* Tab content area bg */
+.stTabs [data-baseweb="tab-panel"] {{
+    background: {C["dark"]};
+    padding-top: 8px;
+}}
+/* Error and warning messages */
+.stAlert {{
+    color: {C["txt"]} !important;
+}}
 </style>
 """)
 
@@ -316,7 +365,7 @@ with st.sidebar:
                     font-weight:700;color:{C["gold"]};-webkit-text-fill-color:{C["gold"]};'>
             ◈ THE MOUNTAIN PATH
         </div>
-        <div style='font-size:0.68rem;color:{C["muted"]};letter-spacing:0.1em;
+        <div style='font-size:0.68rem;color:#a8b0c5;letter-spacing:0.1em;
                     text-transform:uppercase;margin-top:3px;'>
             World of Finance
         </div>
@@ -358,7 +407,7 @@ with st.sidebar:
         st.rerun()
 
     st.html(f"""
-    <div style='font-size:0.67rem;color:{C["muted"]};margin-top:14px;line-height:1.8;'>
+    <div style='font-size:0.67rem;color:#a8b5cc;margin-top:14px;line-height:1.8;'>
         📡 Source: Yahoo Finance (yfinance)<br>
         ⏱ Cache TTL: 15 minutes<br>
         🗓 Build: {datetime.now().strftime("%d %b %Y")}
@@ -525,7 +574,7 @@ with tabs[1]:
             template="plotly_dark",
         )
         fig.update_traces(
-            textfont=dict(size=8, color=C["txt"]),
+            textfont=dict(size=10, color=C["txt"]),
             textposition="top center",
             marker=dict(opacity=0.82, line=dict(width=1, color=C["dark"])),
         )
@@ -573,7 +622,7 @@ with tabs[2]:
                 name=col, x=df_sec.loc[valid, "Sector"], y=df_sec.loc[valid, col],
                 marker_color=pal[i % len(pal)], opacity=0.87,
                 text=[f"{v:.1f}" for v in df_sec.loc[valid, col]],
-                textposition="outside", textfont=dict(size=9, color=C["txt"]),
+                textposition="outside", textfont=dict(size=10, color=C["txt"]),
             ))
         fig_sec.update_layout(
             barmode="group", **plotly_base(), height=420,
@@ -605,7 +654,7 @@ with tabs[2]:
                 st.html(f"""
                 <div class="mcard" style="margin-top:12px;">
                     <div class="mcard-label">🔴 Priciest Sector by P/E</div>
-                    <div class="mcard-value" style="font-size:1.4rem;color:{C["red"]};-webkit-text-fill-color:{C["red"]};">{pricey_s}</div>
+                    <div class="mcard-value" style="font-size:1.4rem;color:#ff6b6b;-webkit-text-fill-color:#ff6b6b;">{pricey_s}</div>
                     <div class="mcard-sub">Median P/E: {pricey_pe:.1f}×</div>
                 </div>""")
 
@@ -651,7 +700,7 @@ with tabs[3]:
             zmid=zmid, zmin=zmin, zmax=zmax,
             text=df_h[heat_cols].round(1).values,
             texttemplate="%{text}",
-            textfont=dict(size=8, color=C["txt"]),
+            textfont=dict(size=10, color=C["txt"]),
             hovertemplate="<b>%{y}</b><br>%{x}: %{z:.2f}<extra></extra>",
             colorbar=dict(
                 title=dict(text="Z-Score" if "Z" in hmap_mode else "Value",
@@ -734,7 +783,7 @@ with tabs[4]:
         marker_color=bar_colors,
         text=[f"{v:.1f}" for v in vals],
         textposition="outside",
-        textfont=dict(size=9, color=C["txt"]),
+        textfont=dict(size=10, color=C["txt"]),
         hovertemplate="<b>%{y}</b><br>" + rank_by + ": %{x:.2f}<extra></extra>",
     ))
     fig_bar.update_layout(
