@@ -532,14 +532,14 @@ with tabs[1]:
         xm, ym = df_bub[x_col].median(), df_bub[y_col].median()
         fig.add_vline(x=xm, line_dash="dot", line_color=C["gold"], opacity=0.7,
                       annotation_text=f"Med {x_col}={xm:.1f}",
-                      annotation_font_color=C["gold"], annotation_font_size=11)
+                      annotation_font=dict(color=C["gold"], size=11))
         fig.add_hline(y=ym, line_dash="dot", line_color=C["lblue"], opacity=0.7,
                       annotation_text=f"Med {y_col}={ym:.1f}",
-                      annotation_font_color=C["lblue"], annotation_font_size=11)
+                      annotation_font=dict(color=C["lblue"], size=11))
         fig.update_layout(
             **plotly_base(), height=600,
-            xaxis=dict(gridcolor=C["border"], title=MULTIPLES[x_col]["label"]),
-            yaxis=dict(gridcolor=C["border"], title=MULTIPLES[y_col]["label"]),
+            xaxis=dict(gridcolor=C["border"], title=dict(text=MULTIPLES[x_col]["label"])),
+            yaxis=dict(gridcolor=C["border"], title=dict(text=MULTIPLES[y_col]["label"])),
             legend=dict(bgcolor=C["card"]+"aa", bordercolor=C["border"], font=dict(size=10)),
             title=dict(text=f"{MULTIPLES[x_col]['label']} vs {MULTIPLES[y_col]['label']}  ·  bubble = Market Cap",
                        font=dict(family="Cormorant Garamond", size=16, color=C["gold"])),
@@ -636,7 +636,7 @@ with tabs[3]:
                 [0.7, "#c0392b"], [1.0, "#5c0a0a"],
             ]
             zmid, zmin, zmax = 0, -3, 3
-            title_txt = "Z-Score Heatmap  ·  <span style='color:#2ecc71;'>Green = Cheap</span>  ·  <span style='color:#e74c3c;'>Red = Expensive</span>  (within sector)"
+            title_txt = "Z-Score Heatmap  ·  Green = Cheap vs Sector Peers  ·  Red = Expensive  (within sector)"
         else:
             z_vals = df_h[heat_cols]
             colorscale = [[0.0, "#1a6b3c"], [0.5, C["card2"]], [1.0, "#5c0a0a"]]
