@@ -540,7 +540,7 @@ with tabs[1]:
             **plotly_base(), height=600,
             xaxis=dict(gridcolor=C["border"], title=dict(text=MULTIPLES[x_col]["label"])),
             yaxis=dict(gridcolor=C["border"], title=dict(text=MULTIPLES[y_col]["label"])),
-            legend=dict(bgcolor=C["card"]+"aa", bordercolor=C["border"], font=dict(size=10)),
+            legend=dict(bgcolor="rgba(13,31,60,0.67)", bordercolor=C["border"], font=dict(size=10)),
             title=dict(text=f"{MULTIPLES[x_col]['label']} vs {MULTIPLES[y_col]['label']}  ·  bubble = Market Cap",
                        font=dict(family="Cormorant Garamond", size=16, color=C["gold"])),
         )
@@ -579,7 +579,7 @@ with tabs[2]:
             barmode="group", **plotly_base(), height=420,
             xaxis=dict(gridcolor=C["border"], tickfont=dict(size=10)),
             yaxis=dict(gridcolor=C["border"], title="Multiple (×)"),
-            legend=dict(bgcolor=C["card"]+"bb", bordercolor=C["border"]),
+            legend=dict(bgcolor="rgba(13,31,60,0.73)", bordercolor=C["border"]),
             title=dict(text="Sector Median Multiples (sorted by P/E)",
                        font=dict(family="Cormorant Garamond", size=15, color=C["gold"])),
         )
@@ -739,12 +739,12 @@ with tabs[4]:
     ))
     fig_bar.update_layout(
         **plotly_base(), height=max(380, 24 * n_bar),
-        xaxis=dict(gridcolor=C["border"], title=MULTIPLES.get(rank_by, {}).get("label", rank_by)),
+        xaxis=dict(gridcolor=C["border"], title=dict(text=MULTIPLES.get(rank_by, {}).get("label", rank_by))),
         yaxis=dict(tickfont=dict(size=9)),
         title=dict(text=f"Nifty 50 Ranked by {rank_by}",
                    font=dict(family="Cormorant Garamond", size=15, color=C["gold"])),
-        margin=dict(l=80, r=60, t=55, b=10),
     )
+    fig_bar.update_layout(margin=dict(l=80, r=60, t=55, b=10))
     st.plotly_chart(fig_bar, use_container_width=True)
 
 # ──────────────────────────────────────────────────────────────────
@@ -795,7 +795,7 @@ with tabs[5]:
             xaxis2=dict(gridcolor=C["border"]),
             yaxis=dict(gridcolor=C["border"]),
             yaxis2=dict(gridcolor=C["border"], title="Volume"),
-            legend=dict(bgcolor=C["card"]+"bb", bordercolor=C["border"], font=dict(size=10)),
+            legend=dict(bgcolor="rgba(13,31,60,0.73)", bordercolor=C["border"], font=dict(size=10)),
             title=dict(text=f"{sel_name}  ·  {sel_period} Candlestick  +  MA 20/50/200",
                        font=dict(family="Cormorant Garamond", size=15, color=C["gold"])),
         )
@@ -821,7 +821,7 @@ with tabs[5]:
                     **plotly_base(), height=300,
                     xaxis=dict(gridcolor=C["border"]),
                     yaxis=dict(gridcolor=C["border"], title="Indexed (Base = 100)"),
-                    legend=dict(bgcolor=C["card"]+"bb", bordercolor=C["border"]),
+                    legend=dict(bgcolor="rgba(13,31,60,0.73)", bordercolor=C["border"]),
                     title=dict(text=f"Relative Performance  ·  {sel_name} {ret_stk:+.1f}%  vs  Nifty 50 {ret_nif:+.1f}%  →  Alpha {outperf:+.1f}%",
                                font=dict(family="Cormorant Garamond", size=13, color=C["gold"])),
                 )
