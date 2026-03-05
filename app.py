@@ -446,6 +446,11 @@ if df.empty:
     st.error("❌ No data retrieved. Check your internet connection and try refreshing.")
     st.stop()
 
+# ── Guarantee critical columns always exist ──────────────────────────────────
+for _col in ["MCap_raw", "Price", "ROE", "EPS Growth", "Beta", "D/E", "Book Val"]:
+    if _col not in df.columns:
+        df[_col] = None
+
 # Market cap filter
 if "MCap_raw" in df.columns:
     if sel_mcap == "Large Cap (>₹50K Cr)":
@@ -473,7 +478,7 @@ def kpi(col, label, val, sub=""):
         </div>
         """)
 
-pe_m  = df["P/E"].median()
+pe_m  = df["P/E"].median() if "P/E" in df.columns else None
 pb_m  = df["P/B"].median() if "P/B" in df.columns else None
 ev_m  = df["EV/EBITDA"].median() if "EV/EBITDA" in df.columns else None
 dy_m  = df["Div Yield"].median() if "Div Yield" in df.columns else None
@@ -509,15 +514,16 @@ with tabs[0]:
     st.html(f"<div class='sec-hdr'>📋 Live Valuation Multiples — {n} Stocks</div>")
 
     # Build display dataframe
-    base_cols = ["Ticker", "Name", "Sector", "Industry", "Price", "MCap_raw"]
+    base_cols = [c for c in ["Ticker", "Name", "Sector", "Industry", "Price", "MCap_raw"] if c in df.columns]
     mult_cols = [m for m in sel_multiples if m in df.columns]
     extra_show = [c for c in ["ROE", "EPS Growth", "Beta", "D/E"] if c in df.columns]
     show_cols = base_cols + mult_cols + extra_show
     show_cols = [c for c in show_cols if c in df.columns]
 
     df_show = df[show_cols].copy()
-    df_show["MCap_raw"] = df_show["MCap_raw"].apply(fmt_mcap)
-    df_show = df_show.rename(columns={"MCap_raw": "Market Cap"})
+    if "MCap_raw" in df_show.columns:
+        df_show["MCap_raw"] = df_show["MCap_raw"].apply(fmt_mcap)
+        df_show = df_show.rename(columns={"MCap_raw": "Market Cap"})
 
     c_sort, c_dir = st.columns([3, 1])
     sort_options = [c for c in df_show.columns if c not in ("Ticker", "Name", "Sector", "Industry", "Market Cap")]
@@ -555,7 +561,13 @@ with tabs[1]:
     with c3:
         color_by = st.selectbox("Colour by", ["Sector", "Industry"], key="bub_col")
 
-    df_bub = df.dropna(subset=[x_col, y_col, "MCap_raw"]).copy()
+    # Guard: only include MCap_raw in subset if it has any real values
+    _bub_subset = [x_col, y_col]
+    if "MCap_raw" in df.columns and df["MCap_raw"].notna().any():
+        _bub_subset.append("MCap_raw")
+    df_bub = df.dropna(subset=_bub_subset).copy()
+    if "MCap_raw" not in df_bub.columns or df_bub["MCap_raw"].isna().all():
+        df_bub["MCap_raw"] = 1000   # fallback uniform size
     x_99 = df_bub[x_col].quantile(0.99)
     y_99 = df_bub[y_col].quantile(0.99)
     df_bub = df_bub[(df_bub[x_col] <= x_99) & (df_bub[y_col] <= y_99)]
@@ -568,7 +580,7 @@ with tabs[1]:
             df_bub, x=x_col, y=y_col,
             size="MCap_raw", color=color_by,
             hover_name="Name",
-            hover_data={"Ticker": True, **hover_extra, "Price": ":,.1f"},
+            hover_data={"Ticker": True, **hover_extra, **(({"Price": ":,.1f"} if "Price" in df_bub.columns else {}))},
             text="Ticker",
             size_max=70,
             template="plotly_dark",
@@ -746,9 +758,13 @@ with tabs[4]:
     if rank_by in ("ROE", "EPS Growth"):
         good_low = False
 
-    df_rk = df[["Ticker", "Name", "Sector", "Price", "MCap_raw", rank_by]].dropna(subset=[rank_by]).copy()
-    df_rk["Market Cap"] = df_rk["MCap_raw"].apply(fmt_mcap)
-    df_rk = df_rk.drop(columns=["MCap_raw"])
+    _rk_cols = [c for c in ["Ticker", "Name", "Sector", "Price", "MCap_raw", rank_by] if c in df.columns]
+    df_rk = df[_rk_cols].dropna(subset=[rank_by]).copy()
+    if "MCap_raw" in df_rk.columns:
+        df_rk["Market Cap"] = df_rk["MCap_raw"].apply(fmt_mcap)
+        df_rk = df_rk.drop(columns=["MCap_raw"])
+    else:
+        df_rk["Market Cap"] = "–"
 
     top_df = df_rk.nsmallest(top_n, rank_by) if good_low else df_rk.nlargest(top_n, rank_by)
     bot_df = df_rk.nlargest(top_n, rank_by)  if good_low else df_rk.nsmallest(top_n, rank_by)
@@ -881,8 +897,7 @@ with tabs[5]:
         if not row_data.empty:
             r = row_data.iloc[0]
             sc = st.columns(6)
-            pairs = [("P/E", "P/E"), ("Fwd P/E", "Fwd P/E"), ("P/B", "P/B"),
-                     ("EV/EBITDA", "EV/EBITDA"), ("Div Yield", "Div Yield %"), ("ROE", "ROE %")]
+            pairs = [(k, lbl) for k, lbl in [("P/E","P/E"),("Fwd P/E","Fwd P/E"),("P/B","P/B"),("EV/EBITDA","EV/EBITDA"),("Div Yield","Div Yield %"),("ROE","ROE %")] if k in r.index]
             for col_w, (key, lbl) in zip(sc, pairs):
                 v = r.get(key)
                 disp = f"{v:.2f}×" if (v and pd.notna(v) and lbl not in ("Div Yield %","ROE %")) else (f"{v:.2f}%" if (v and pd.notna(v)) else "N/A")
